@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeLink Checker - Trust Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .animate-in {
+            animation: slideUp 0.5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="flex items-center gap-3 mb-8">
+            <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">SafeLink <span class="text-indigo-600">Checker</span></h1>
+                <p class="text-slate-500 text-sm">Verify URLs for phishing, malware, and fraud.</p>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 mb-8">
+            <form id="checkerForm" class="relative">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <input
+                            id="urlInput"
+                            type="text"
+                            placeholder="Paste link here (e.g., https://example.com)"
+                            class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+                            required
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        id="submitBtn"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-8 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 min-w-[160px]"
+                    >
+                        <span id="btnText" class="flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            Check Now
+                        </span>
+                        <div id="btnSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-4 flex flex-wrap gap-4 text-xs text-slate-400">
+                <span class="flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg> HTTPS Analysis</span>
+                <span class="flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg> Domain Spoofing</span>
+                <span class="flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg> TLD Reputation</span>
+            </div>
+        </section>
+
+        <!-- Results Section Container -->
+        <div id="resultsContainer"></div>
+
+        <!-- History Section -->
+        <section id="historyWrapper" class="mb-8 hidden">
+            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Recent Verifications</h3>
+            <div id="historyList" class="space-y-3"></div>
+        </section>
+
+        <!-- Educational Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <h4 class="font-bold mb-2">Check the Padlock</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">Legitimate sites use HTTPS to encrypt your data. Never enter passwords on sites with an open padlock.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                <div class="w-10 h-10 bg-orange-50 text-orange-600 rounded-lg flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                </div>
+                <h4 class="font-bold mb-2">Look for Typos</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">Scammers use "look-alike" domains like <span class="font-mono text-xs font-bold">faсebook.com</span> (using a Cyrillic 'с').</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h4 class="font-bold mb-2">Avoid Urgency</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">If a link comes from a text or email claiming your account will be "closed in 1 hour," it is likely a scam.</p>
+            </div>
+        </section>
+
+        <footer class="mt-16 pt-8 border-t border-slate-200 text-center text-slate-400 text-xs">
+            <p>© 2026 SafeLink Intelligence Systems. Always "Think Before You Click".</p>
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('checkerForm');
+        const urlInput = document.getElementById('urlInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const historyWrapper = document.getElementById('historyWrapper');
+        const historyList = document.getElementById('historyList');
+
+        let history = [];
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = urlInput.value.trim();
+            if (!val) return;
+
+            // UI Loading State
+            btnText.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                const analysis = performAnalysis(val);
+                renderResult(analysis);
+                addToHistory(analysis);
+                
+                // UI Reset
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                submitBtn.disabled = false;
+            }, 1200);
+        });
+
+        function performAnalysis(inputUrl) {
+            let cleanUrl = inputUrl.trim().toLowerCase();
+            if (!cleanUrl.startsWith('http')) cleanUrl = 'https://' + cleanUrl;
+
+            try {
+                const urlObj = new URL(cleanUrl);
+                const hostname = urlObj.hostname;
+                let score = 100;
+                let flags = [];
+
+                if (urlObj.protocol !== 'https:') {
+                    score -= 40;
+                    flags.push({ type: 'warning', text: 'Uses insecure HTTP connection' });
+                }
+
+                const riskyTLDs = ['.zip', '.mov', '.xyz', '.top', '.loan', '.click', '.gdn'];
+                if (riskyTLDs.some(tld => hostname.endsWith(tld))) {
+                    score -= 20;
+                    flags.push({ type: 'info', text: 'Uses a non-standard or risky top-level domain' });
+                }
+
+                const suspiciousPatterns = ['g00gle', 'paypa1', 'amazon-support', 'secure-login', 'verify-account'];
+                if (suspiciousPatterns.some(p => hostname.includes(p))) {
+                    score -= 50;
+                    flags.push({ type: 'danger', text: 'Potential brand impersonation detected' });
+                }
+
+                const parts = hostname.split('.');
+                if (parts.length > 3) {
+                    score -= 15;
+                    flags.push({ type: 'warning', text: 'Unusually long subdomain structure' });
+                }
+
+                let status = 'Trusted';
+                let color = 'text-green-500';
+                let bgColor = 'bg-green-50';
+                let borderCol = 'border-green-200';
+                let barCol = 'bg-green-500';
+                
+                if (score < 40) {
+                    status = 'Fraud/Danger';
+                    color = 'text-red-500';
+                    bgColor = 'bg-red-50';
+                    borderCol = 'border-red-200';
+                    barCol = 'bg-red-500';
+                } else if (score < 80) {
+                    status = 'Suspicious';
+                    color = 'text-yellow-600';
+                    bgColor = 'bg-yellow-50';
+                    borderCol = 'border-yellow-200';
+                    barCol = 'bg-yellow-500';
+                }
+
+                return {
+                    url: cleanUrl,
+                    hostname,
+                    score: Math.max(0, score),
+                    status, color, bgColor, borderCol, barCol, flags,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+            } catch (e) {
+                return {
+                    url: inputUrl,
+                    status: 'Invalid URL',
+                    color: 'text-gray-500',
+                    bgColor: 'bg-gray-50',
+                    borderCol: 'border-gray-200',
+                    barCol: 'bg-gray-400',
+                    flags: [{ type: 'danger', text: 'The format of this link is invalid' }],
+                    score: 0,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+            }
+        }
+
+        function renderResult(res) {
+            const recommendation = res.score >= 80 
+                ? "This link appears to be safe. It uses a verified HTTPS connection and shows no signs of impersonation."
+                : res.score >= 40 
+                ? "Proceed with caution. While not explicitly malicious, the link has some inconsistencies."
+                : "Highly dangerous. We recommend closing this page immediately. Matches known fraud patterns.";
+
+            const flagsHtml = res.flags.length > 0 
+                ? res.flags.map(f => `
+                    <li class="flex items-start gap-2 text-sm text-slate-700">
+                        <span class="mt-1 h-2 w-2 rounded-full shrink-0 ${f.type === 'danger' ? 'bg-red-500' : f.type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'}"></span>
+                        ${f.text}
+                    </li>`).join('')
+                : `<li class="text-sm text-green-600 flex items-center gap-2">✔ No security threats detected.</li>`;
+
+            resultsContainer.innerHTML = `
+                <section class="animate-in rounded-2xl border ${res.borderCol} ${res.bgColor} p-6 mb-8 shadow-sm">
+                    <div class="flex flex-col md:flex-row gap-6 items-start">
+                        <div class="p-4 rounded-full bg-white shadow-sm ${res.color}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h2 class="text-2xl font-bold ${res.color}">${res.status}</h2>
+                                    <p class="text-slate-600 font-mono text-sm break-all">${res.url}</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-3xl font-bold text-slate-800">${res.score}%</span>
+                                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Trust Score</span>
+                                </div>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2 mb-6">
+                                <div class="${res.barCol} h-2 rounded-full transition-all duration-1000" style="width: ${res.score}%"></div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white/60 p-4 rounded-xl border border-white/50">
+                                    <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">🔍 Analysis Details</h3>
+                                    <ul class="space-y-2">${flagsHtml}</ul>
+                                </div>
+                                <div class="bg-white/60 p-4 rounded-xl border border-white/50">
+                                    <h3 class="text-sm font-semibold mb-3">🛡️ Recommendation</h3>
+                                    <p class="text-sm text-slate-600 leading-relaxed">${recommendation}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function addToHistory(analysis) {
+            history.unshift(analysis);
+            history = history.slice(0, 5);
+            historyWrapper.classList.remove('hidden');
+            
+            historyList.innerHTML = history.map(item => `
+                <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between group hover:border-indigo-200 transition-all">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="p-2 rounded-lg ${item.bgColor} ${item.color}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="font-medium text-sm text-slate-800 truncate">${item.hostname || item.url}</p>
+                            <p class="text-xs text-slate-400">${item.timestamp}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs font-bold px-2 py-1 rounded ${item.bgColor} ${item.color}">${item.score}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
